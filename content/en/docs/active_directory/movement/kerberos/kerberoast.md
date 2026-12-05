@@ -6,7 +6,17 @@ tags: [Active Directory, Kerberoast, Lateral Movement, Privilege Escalation, Ker
 weight: 2
 ---
 
-Kerberoasting is a privilege escalation technique for Active Directory credited to security researcher Tim Medin, who presented the attack back in 2014. The attack targets domain accounts with **Service Principal Names (SPN)**, which are unique identifiers that Kerberos uses to map a service to a domain service account in whose context the service is running.
+Kerberoasting is a privilege escalation technique for Active Directory credited to security researcher Tim Medin, who presented the attack back in 2014. The attack targets domain accounts with **Service Principal Names (SPN)**, a unique name for a service instance in Active Directory. It is used by Kerberos to find the AD account a service is running under, so it can issue service ticket for that account.
+
+Conventional Active Directory SPN example:
+```txt
+MSSQLSvc/sql01.example.com:1433
+```
+- `MSSQLSvc`: service class, other valid values are `HTTP` (Web), `LDAP` (directory), `CIFS` (file sharing), `HOST` (host-related services), `TERMSRV` (Remote Desktop)
+- `sql01.example.com`: host FQDN
+- `1433`: Port number where the service is listening from.
+
+> Note: Most domain-joined computer accounts have a dedicated SPN, but not all computer objects are guaranteed to have one. Because computer account passwords are usually automatically generated and rotated every 30 days by default, attempting to Kerberoasting them would theoretically be a waste of time.
 
 ## Theory
 After authenticating, the user obtains a Ticket Granting Ticket (TGT) from the Kerberos KDC (Key Distribution Center). The user can then use the TGT to obtain a **service ticket** from the Ticket Granting Service (TGS) at the KDC. The service ticket is issued for a particular service principal and encrypted with the associated account's long-term key (the NT hash for RC4, or a password-derived AES key). Users can then present the service ticket to authenticate to the service; authorization is checked separately.

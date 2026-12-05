@@ -15,7 +15,7 @@ First, we may find some hosts on the network by listening on the network. We may
 ```bash
 sudo tcpdump -i <iface> -w <capture_file.pcap>
 ```
-In particular, we want to pay attention to **ARP** and **LLMNR/NBT-NS/mDNS** packets. ARP reveals local IP-to-MAC address mappings; name-resolution queries reveal requested names, while responses may associate those names with IP addresses. We only see traffic that reaches our capture interface, not all traffic on a switched network.
+In particular, we want to pay attention to **ARP** and **LLMNR/NBT-NS/mDNS** packets. ARP reveals local IP-to-MAC address mappings; name-resolution queries reveal requested names, while responses may associate those names with IP addresses.
 
 Alternatively, **Responder**'s analysis mode can be used to observe **LLMNR/NBT-NS/mDNS** traffic without poisoning name-resolution requests.
 ```bash
@@ -151,3 +151,19 @@ kerbrute userenum -d <domain_name> --dc <DC_IP> <username_wordlist> -o <output_f
 ```
 
 For the potential username wordlist we provide, we can create our own wordlist with the results of our OSINT, or use this [statistically likely list of usernames](https://github.com/insidetrust/statistically-likely-usernames).
+
+## SMB Enumeration
+We can attempt guest/null session authentication against hosts with exposed SMB service. We use NetExec with `--share` to ensure we would actually have access.
+
+Guest access:
+```bash
+nxc smb <hosts> -u guest -p '' --shares
+```
+
+Null session access:
+```bash
+nxc smb <hosts> -u '' -p '' --shares
+```
+
+Learn about further SMB enumeration [here]({{< relref "/docs/services/smb">}}).
+

@@ -1,6 +1,6 @@
 ---
 title: SMB Relay Attack
-description: SMB Relay Attack
+description: MITM attack against NTLM Authentication
 categories: [Active Directory]
 tags: [Active Directory, Initial Access, SMB, NTLM Authentication]
 weight: 2
@@ -11,9 +11,9 @@ SMB supports NTLM authentication. A simplified NTLMv2 authentication flow goes a
 2. The server returns a random value called a *nonce* as a **challenge**.
 3. The client computes a **response** using password-derived key material, the server challenge, and client data. NTLMv2 uses HMAC-MD5-based calculations rather than simply encrypting the nonce. The client sends the response and account identity, not the password or NT hash.
 4. For a local account, the server validates the response using its local account database. For a domain account, the server normally asks a **Domain Controller** to validate the response.
-5. If validation succeeds, the client is authenticated. Access to particular resources still depends on authorization.
+5. If validation succeeds, the client is authenticated.
 
-Without suitable protections, this authentication flow is susceptible to an adversary-in-the-middle attack called SMB relay. The flow of the attack goes as follows:
+Without suitable protections, this authentication flow is susceptible to a **Man-in-The-Middle (MITM)** attack called SMB relay. The flow of the attack goes as follows:
 1. The client initiates a connection to an **attacker-controlled relay**.
 2. The attacker relay connects to the target server and forwards the client's NTLM negotiation.
 3. The server sends the attacker relay an **NTLM challenge**.
@@ -49,10 +49,10 @@ Host script results:
 Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
 Nmap done: 1 IP address (1 host up) scanned in 14.38 seconds
 ```
-For the SAM-dumping and remote-command examples below, the relayed account also needs local administrator rights on the target and access to the necessary remote services. Other relay actions may work with fewer privileges.
+For the SAM-dumping and remote-command examples below, the relayed account also needs local administrator rights on the target and access to the necessary remote services.
 
 ## Exploitation Procedure
-First, we build a list of authorized targets and check their signing requirements. The addresses below are lab examples, not a guarantee that each host is relayable. Relaying a client's authentication back to that same host is normally blocked by reflection protections.
+First, we build a list of authorized targets and check their signing requirements. The addresses below are lab examples.
 ```shell-session
 ╭─brian@iwakura ~
 ╰─$ cat targets.txt
@@ -61,12 +61,12 @@ First, we build a list of authorized targets and check their signing requirement
 10.10.0.5
 ```
 
-Next, we will use Impacket `ntlmrelayx.py` (aka `impacket-ntlmrelayx`), a tool designed to relay NTLM authentication requests between two or more hosts.
+Next, we will use `ntlmrelayx.py` from Impacket, a tool designed to relay NTLM authentication requests between two or more hosts.
 ```bash
 sudo ntlmrelayx.py -tf targets.txt -smb2support
 ```
 
-When a victim tries to connect to our attacker machine via SMB, `ntlmrelayx` attempts to relay authentication between the victim and the specified targets. By default, after a successful SMB relay with sufficient administrative access, it attempts to dump local SAM hashes from member servers or workstations. Domain controllers do not have an ordinary local SAM account database to dump this way.
+When a victim connects to our attacker machine via SMB, `ntlmrelayx` attempts to relay authentication between the victim and the specified targets. By default, after a successful SMB relay with sufficient administrative access, it attempts to dump local SAM hashes from member servers or workstations. Domain controllers do not have an ordinary local SAM account database to dump this way.
 ```shell-session
 [*] Received connection from GUNDAM/amuro.ray at RX-0-UNICORN, connection will be relayed after re-authentication
 []

@@ -15,7 +15,10 @@ The `--users` option may be used with **NetExec** to enumerate domain users. Not
 ```bash
 nxc ldap <dc_host> -u <username> -p <password> --users
 ```
-NetExec presents us with a list of users, when their passwords were last set, their bad-password counts, and their description fields. Bad-password counts are DC-specific and are not a reliable domain-wide measure of remaining attempts before lockout; check applicable password and lockout policies before any authorized password testing.
+NetExec presents us with a list of users, when their passwords were last set, their bad-password counts, and their description fields.
+
+> Bad-password counts are DC-specific and are not a reliable domain-wide measure of remaining attempts before lockout; check applicable password and lockout policies before any authorized password testing.
+
 ```shell-session
 ╭─brian@rx-93-nu ~
 ╰─$ nxc ldap 10.10.0.3 -u amuro.ray -p 'Password1' --users
@@ -35,10 +38,10 @@ LDAP        10.10.0.3       389    RA-CAILUM        Bright.Noa                  
 ```bash
 windapsearch.py -d <domain_fqdn> --dc-ip <dc_ip> -u <DOMAIN>\\<username> -p <password> -U
 ```
-- `<DOMAIN>` within `-u` is the domain's NetBIOS name, which is not necessarily the DNS name without its suffix. In the Bash commands above and below, `\\` passes a single literal backslash (for example, `GUNDAM\\amuro.ray`).
+> `<DOMAIN>` within `-u` is the domain's NetBIOS name, which is not necessarily the DNS name without its suffix. In the Bash commands above and below, `\\` passes a single literal backslash (for example, `GUNDAM\\amuro.ray`).
 
 ### Windows Perspective
-The `Get-ADUser` cmdlet from the Active Directory PowerShell module can be used to enumerate domain users from a Windows machine. The module must be installed (for example, through RSAT on a workstation), and a domain controller must be reachable. These examples assume a domain-authenticated session; PowerView examples also require importing `PowerView.ps1`.
+The `Get-ADUser` cmdlet from the Active Directory PowerShell module can be used to enumerate domain users from a Windows machine.
 ```shell-session
 PS C:\Users\Administrator> Get-ADUser -Filter * | select SamAccountName
 
@@ -52,6 +55,7 @@ Char.Aznable
 svc_sql
 Bright.Noa
 ```
+
 The `net user` command may be used as well.
 ```shell-session
 PS C:\Users\Administrator> net user /domain
@@ -285,11 +289,9 @@ RID cycling is a technique used to enumerate users and groups on Windows systems
 ```txt
 S-1-5-21-<domain identifier>-RID
 ```
-The `RID` portion (Relative Identifier) uniquely identifies an object within that domain.
+The `RID` portion (Relative Identifier) uniquely identifies an object within that domain. Thus, by sending an SID query for each of the valid RID value, valid domain accounts can be enumerated.
 
-RID Cycling cycles through ranges of valid RIDs to enumerate valid users and accounts.
-
-> The number of users and groups discovered depends on the maximum and minimum RID values being cycled. This is especially true within very large organizations.
+> The number of users and groups discovered depends on the maximum and minimum RID values being cycled. This is especially true when a large number of accounts are present.
 
 We can use `lookupsid.py` from Impacket for this purpose.
 ```bash
@@ -361,7 +363,7 @@ SMB         10.10.0.3       445    RA-CAILUM        512: GUNDAM\Domain Admins (S
 > Tip: we can grep for `SidTypeUser` to include user and computer accounts, or `SidTypeGroup` for groups. Some groups appear as `SidTypeAlias`, so include that type when collecting all groups.
 
 ## SPN Users
-Identifying user accounts with one or more **Service Principal Names (SPNs)** helps us find potential Kerberoasting targets. Not all service accounts have SPNs, and computer accounts commonly have SPNs too. Forging a Silver Ticket additionally requires the relevant service account's key; an SPN alone is not enough.
+Identifying user and/or service accounts with one or more **Service Principal Names (SPNs)** helps us find potential Kerberoasting targets. Learn more about ASREPRoasting [here]({{< relref "/docs/active_directory/movement/kerberos/asreproast">}}).
 
 We may use `GetUserSPNs.py` without the `-request` option to get a list of service accounts and their SPNs.
 ```bash
@@ -394,7 +396,9 @@ Get-DomainUser -SPN | select samaccountname,serviceprincipalname
 ```
 
 ## Users with Kerberos Pre-Authentication Disabled
-The userAccountControl (UAC) flags for Active Directory users include an option to disable the requirement for Kerberos pre-authentication. Such accounts may be vulnerable to AS-REP roasting. We can identify these accounts with `GetNPUsers.py` from Impacket on a Linux machine, using valid credentials and omitting the `-request` option to enumerate rather than request roastable responses.
+The userAccountControl (UAC) flags for Active Directory users include an option to disable the requirement for Kerberos pre-authentication. Such accounts may be vulnerable to AS-REP roasting. Learn more about ASREPRoasting [here]({{< relref "/docs/active_directory/movement/kerberos/asreproast">}}).
+
+We can identify these accounts with `GetNPUsers.py` from Impacket on a Linux machine, using valid credentials and omitting the `-request` option to enumerate rather than request roastable responses.
 ```shell-session
 ╭─brian@rx-93-nu ~
 ╰─$ GetNPUsers.py -dc-ip 10.10.0.3 GUNDAM.LOCAL/amuro.ray:Password1
@@ -416,7 +420,8 @@ useraccountcontrol : NORMAL_ACCOUNT, DONT_EXPIRE_PASSWORD, DONT_REQ_PREAUTH
 ```
 
 ## Logged on Users
-If our user has admin privileges on the target (indicated by NetExec with the yellow `Pwn3d!` marker), we can attempt to enumerate logged-on users using the `--loggedon-users` option. Remote service access and host policy can still prevent enumeration.
+If our user has admin privileges on the target (indicated by NetExec with the yellow `Pwn3d!` marker), we can attempt to enumerate logged-on users using the `--loggedon-users` option.
+> Remote service access and host policy can still prevent enumeration.
 ```bash
 nxc smb <host> -u <username> -p <password> --loggedon-users
 ```

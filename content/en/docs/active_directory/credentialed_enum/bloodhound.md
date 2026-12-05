@@ -9,8 +9,10 @@ BloodHound allows information about domain accounts and their relationships to b
 
 Please consult this [quick start guide](https://bloodhound.specterops.io/get-started/quickstart/community-edition-quickstart) on how to install and set up the newest version of BloodHound Community Edition.
 
+> Docker needs to be running for BlododHound Community Edition to work.
+
 ## Collecting Domain Data
-After installing BloodHound CE using the BloodHound CLI, we may start its containers with `./bloodhound-cli containers up`. Docker must be running. We can then go to `http://localhost:8080` with a web browser and log in with the credentials provided during setup.
+After installing BloodHound CE, we may start its containers with `./bloodhound-cli containers up`. We can then go to `http://localhost:8080` with a web browser and log in with the credentials provided during setup.
 
 We need to collect data on the target domain in order for BloodHound to analyze it. This can be done using collectors from both Windows and Linux. Collection requires working domain DNS resolution and network access to the relevant services; Kerberos authentication also requires synchronized clocks. Host-level data such as sessions and local group membership may require additional privileges and may be incomplete.
 
@@ -49,7 +51,7 @@ Mode                 LastWriteTime         Length Name
 ```
 
 ### BloodHound Python (Linux)
-If we don't have the ability to execute code as a domain user or SYSTEM on a domain computer, but we have access to the credentials of a domain user, we may use [bloodhound-python](https://github.com/dirkjanm/BloodHound.py/tree/bloodhound-ce) to collect data from the perspective of a Linux machine.
+If we don't have the ability to execute code as a domain user or SYSTEM on a domain computer, but we have access to the credentials of a domain user, we may use [bloodhound.py](https://github.com/dirkjanm/BloodHound.py/tree/bloodhound-ce) to collect data from the perspective of a Linux machine. This version is only intended for BloodHound CE.
 
 ```bash
 bloodhound-ce-python -c all -d <domain_fqdn> -u <username> -p <password> -dc <dc_hostname> -ns <dc_ip>
@@ -88,7 +90,7 @@ INFO: Done in 00M 02S
 ```
 
 ## Importing Data
-Back on BloodHound, we click on the `Quick Upload` tab on the left-side menu, which presents this upload pop-up. We click on the upload box and choose the domain data files we gathered using collectors.
+Back on BloodHound, we click on the `Quick Upload` tab on the left-side menu, which presents this upload pop-up. We click on the upload box and choose the domain data files (`.zip` or `.json`) we gathered using collectors.
 
 ![](/img/bloodhound/data_upload.png)
 
@@ -128,7 +130,7 @@ Here, we enter and select `ra-cailum.gundam.local`, the domain controller of the
 
 ![](/img/bloodhound/path_to_dc.png)
 
-As `svc_sql` is a member of the **Domain Admins** group, it normally has administrative control over the DC; membership does not itself mean object ownership. This means that if we compromise `svc_sql` through the `GenericAll` access right `hathaway.noa` possesses over the service account, we can leverage our control over `svc_sql` to fully compromise the domain.
+As `svc_sql` is a member of the **Domain Admins** group, it normally has administrative control over the DC. This means that if we compromise `svc_sql` through the `GenericAll` access right `hathaway.noa` possesses over the service account, we can leverage our control over `svc_sql` to fully compromise the domain.
 
 ## Cypher
 Cypher is a query language for graph databases that BloodHound supports. It allows us to discover objects that match certain criteria (e.g. all Kerberoastable users), or relationships between objects that match our criteria (e.g. find all users with PSRemote access and the machines they have access to).

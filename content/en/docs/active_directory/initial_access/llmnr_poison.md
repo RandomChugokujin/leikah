@@ -22,7 +22,7 @@ As the attacker, we may respond to a local name-resolution query we receive with
 The attacker generally needs access to the victim's local link and must be able to receive and answer the relevant queries. The victim must use an enabled name-resolution mechanism, accept the spoofed response, reach the attacker's service, and attempt NTLM authentication. Local network access alone does not guarantee a capture.
 
 ## Linux Exploitation
-On Linux, we may use [Responder](https://github.com/lgandx/Responder) to poison LLMNR/NBT-NS/mDNS requests. The basic command specifies the listening interface (`-I`); it also requires sufficient privileges, suitable network access, and available listener ports.
+On Linux, we may use [Responder](https://github.com/lgandx/Responder) to poison LLMNR/NBT-NS/mDNS requests. The basic command specifies the listening interface (`-I`).
 ```bash
 sudo responder -I <interface>
 ```
@@ -32,7 +32,7 @@ To passively observe LLMNR/NBT-NS/mDNS requests without responding to them, we m
 sudo responder -I <interface> -A
 ```
 
-The `-w` flag enables Responder's WPAD rogue proxy. Older examples combine it with `-f` for fingerprinting, but that option is not present in the current upstream parser; check your installed version's help before using it. The `-v` flag increases output verbosity. WPAD is separate from basic name-resolution poisoning and should only be enabled when it is in scope.
+The `-w` flag enables Responder's WPAD rogue proxy. Older examples combine it with `-f` for fingerprinting, but that option is not present in the current upstream parser; check your installed version's help before using it. The `-v` flag increases output verbosity.
 ```bash
 sudo responder -I <interface> -w
 ```
@@ -153,8 +153,8 @@ hashcat -m 5600 -O <hash_file> <wordlist>
 
 ## Combining LLMNR Poisoning with SMB Relay Attack
 Instead of terminating NTLM authentication ourselves, we can use `ntlmrelayx` from Impacket to relay a live authentication exchange between the client and a target host. For the SMB relay scenario described here:
-- The SMB target must accept NTLM and must not require SMB signing. Client-side signing requirements can also prevent the incoming SMB authentication from being relayed; signing need not be disabled entirely.
-- The relayed account must have the permissions required for the intended action. Local administrator rights are needed for the SAM-dumping and remote-command examples, not for every possible use of relay.
+- The SMB target must accept NTLM and must not require SMB signing.
+- The relayed account must have the permissions required for the intended action. Local administrator rights are needed for the SAM-dumping and remote-command execution.
 - The client must connect to the relay, and the relay must be able to reach the target. A saved NetNTLMv2 capture cannot simply be replayed against a fresh challenge.
 
 Check the article on [SMB relay attacks]({{< relref "/docs/active_directory/initial_access/smb_relay">}}) for more details.
