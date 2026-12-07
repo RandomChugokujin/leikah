@@ -14,3 +14,16 @@ There are three types of Kerebros Delegation in Active Directory:
 - **Resource-based Constrained Delegation (RBCD)**: Services explicitly defines which services are allowed to delegate to it.
 
 Abuse of Kerberos Delegation allows attackers to impersonate high-privileged users to specific services and expand their unauthorized access to delegated service.
+
+### S4U Extensions
+Microsoft introduced the **Service for User (S4U)** extensions to the Kerberos protocol on Active Directory that serves as the backbone of constrained delegation and resource-based constrained delegation. There are two types of S4U extensions:
+- **Service for User to Self (S4U2self)**: Allows a service to obtain a service ticket on behalf of another user to itself. The resulting ticket is **forwardable** (i.e. can be used with S4U2proxy to access another service) if and only-if:
+    - The service principal is configured for constrained delegation with protocol transition.
+    - The principal is not marked sensitive or part of the Protected Users group.
+- **Service for User to Proxy (S4U2proxy)**: Allows a service to obtain a service ticket on behalf of another user to another service. This requires the service to submit another Service Ticket as evidence that the service has the authority to delegate. That evidence ticket can be:
+    - A service ticket from the same user with forwardable flag set.
+    - A service ticket generated from a TGS-REQ with padata value with the resource-based constrained delegation bit set inside the `PA-PAC-OPTIONS` structure if and only if RBCD is configured.
+
+## References
+- [The Hacker Recipes - Kerberos](https://www.thehacker.recipes/ad/movement/kerberos)
+- [MS-FSU PA-PAC-OPTIONS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aeecfd82-a5e4-474c-92ab-8df9022cf955)

