@@ -11,7 +11,7 @@ weight: 2
 There are three types of Kerebros Delegation in Active Directory:
 - **Unconstrained Delegation (KUD)**: The delegating service is allowed to request service tickets to **ANY** service principals on the domain on behalf of their users.
 - **Constrained Delegation (KCD)**: The delegating service is only allowed to request service tickets to SPNs the domain explicitly allows it to.
-- **Resource-based Constrained Delegation (RBCD)**: Services explicitly defines which services are allowed to delegate to it.
+- **Resource-based Constrained Delegation (RBCD)**:A resource explicitly defines which service identities may delegate users’ identities to it.
 
 Abuse of Kerberos Delegation allows attackers to impersonate high-privileged users to specific services and expand their unauthorized access to delegated service.
 
