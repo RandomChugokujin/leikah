@@ -19,7 +19,7 @@ To abuse RBCD, the attacker requests a ticket on behalf of an impersonated accou
 1. The abuse account requests **S4U2self** on behalf of impersonated account, obtaining a service ticket for the impersonated account to itself.
 2. The abuse account requests **S4U2proxy** to the target account's SPN on behalf of the impersonated user, submitting the service ticket obtained through previous S4U2self request as evidence.
 
-> The impersonated account is marked sensitive for Kerberos delegation or part of the Protected Users group, the delegation could fail. However, the native Administrator (RID 500) does not benefit from this protection even if it's added to the Protected Users group.
+> If the impersonated account is marked sensitive for Kerberos delegation or part of the Protected Users group, the delegation could fail. However, the native Administrator (RID 500) does not benefit from this protection even if it's added to the Protected Users group.
 
 If all goes well, the attacker should obtain a service ticket for the impersonated user to the target SPN. This allows the attacker to access the target service on behalf of the impersonated user, gaining unauthorized access. If the target is a domain controller and the impersonated user is of sufficient privilege, the attacker can perform DCSync against the target domain controller, completely compromise the domain.
 
@@ -37,7 +37,7 @@ rbcd.py -delegate-from "$ABUSE_ACCNT" -delegate-to "$TARGET" -dc-host "$DC_HOST"
 Next, we request the impersonation service ticket as the abuse account using `getST.py` from Impacket. It automates the process of requesting `S4U2self` then `S4U2proxy` tickets, then stores the service for the impersonated account to the target SPN inside a `.ccache` we can import.
 > See [Kerberoasting]({{< relref "/docs/active_directory/movement/kerberos/kerberoast">}}) for acceptable values of `$SPN`. Use `CIFS` or `HOST` to access the RPC in order to PsExec or DCSync.
 ```bash
-getST.py -spn "$SPN/$TARGET" -impersonate "$IMPERSONATED" -dc-host "$DC_HOST" "$DOMAIN"/"$ABUSE_ACCNT":"$PASS"
+getST.py -spn "$SPN/$TARGET" -impersonate "$IMPERSONATED" -dc-ip "$DC_IP" "$DOMAIN"/"$ABUSE_ACCNT":"$PASS"
 ```
 
 Finally, we can perform pass-the-ticket with the service ticket we just obtained and authenticate to the target service.
