@@ -6,6 +6,7 @@ tags: [Active Directory, Privilege Escalation, Lateral Movement, Kerberos, Kerbe
 weight: 2
 ---
 
+## Theory
 **Kerberos Delegation** allows service principals to access other services and resources on the AD domain on behalf of users. It achieves this by requesting a service ticket on its users behalf.
 
 There are three types of Kerebros Delegation in Active Directory:
@@ -24,6 +25,47 @@ Microsoft introduced the **Service for User (S4U)** extensions to the Kerberos p
     - A service ticket from the same user with forwardable flag set.
     - A service ticket generated from a TGS-REQ with padata value with the resource-based constrained delegation bit set inside the `PA-PAC-OPTIONS` structure if and only if RBCD is configured.
 
+## Enumeration
+With valid domain credentials, we should be able to enumerate the configuration of Kerberos delegation for all service principals on the domain.
+
+Account properties related to Kerberos Delegation:
+| Property | Delegation Type |
+| ---------------------- | ------------------------ |
+| `TrustedForDelegation` | Unconstrained Delegation |
+| `TrustedToAuthForDelegation` | Constrained Delegation with Protocol Transition|
+| `AllowedToDelegateTo` | Constrained Delegation, and list of principals allowed to delegate to |
+| `PrincipalsAllowedToDelegateToAccount` | Resource-based constrained delegation, and list of principals that can delegate to the account |
+
+
+### Linux
+From a Linux attacker machine, `findDelegation.py` may be used to find accounts with Kerberos delegation configured, account type and delegation type, as well as the target principal for traditional constrained and resource-based constrained delegation.
+```bash
+findDelegation.py -dc-host "$DC_HOST" -target-domain "$TARGET_DOMAIN" "$DOMAIN"/"$USER":"$PASS"
+```
+
+### Windows
+We may use the following PowerShell command to find if a particular account is configured for what type of Kerberos delegation.
+```PowerShell
+Get-ADComputer "Account" -Properties TrustedForDelegation, TrustedToAuthForDelegation,msDS-AllowedToDelegateTo,PrincipalsAllowedToDelegateToAccount
+```
+
+### BloodHound CE
+If we have already collected domain data for BloodHound, we may use the following Cypher queries:
+```sql
+-- Unconstrained Delegation
+MATCH (c {unconstraineddelegation:true}) return c
+
+-- Constrained Delegation (with Protocol Transition)
+MATCH (c) WHERE NOT c.allowedtodelegate IS NULL AND c.trustedtoauth=true return c
+
+-- Constrained Delegation (without Protocol Transition)
+MATCH (c) WHERE NOT c.allowedtodelegate IS NULL AND c.trustedtoauth=false return c
+
+-- Resource-Based Constrained Delegation
+MATCH p=(u)-[:AllowedToAct]->(c) RETURN p
+```
+
 ## References
 - [The Hacker Recipes - Kerberos](https://www.thehacker.recipes/ad/movement/kerberos)
+- [The Hacker Recipes - Delegation](https://www.thehacker.recipes/ad/movement/kerberos/delegations/)
 - [MS-FSU PA-PAC-OPTIONS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aeecfd82-a5e4-474c-92ab-8df9022cf955)
