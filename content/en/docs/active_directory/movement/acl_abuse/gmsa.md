@@ -1,8 +1,8 @@
 ---
-title: Group Managed Service Account
-description: Read the NT password hash of Group Managed Service Accounts (gMSA)
+title: gMSA
+description: Group Managed Service Account
 categories: [Active Directory, Privilege Escalation]
-tags: [Active Directory, Privilege Escalation, Lateral Movement, ACL Abuse, Group Managed Service Account]
+tags: [Active Directory, Privilege Escalation, Lateral Movement, ACL Abuse, gMSA]
 weight: 2
 ---
 

@@ -1,6 +1,6 @@
 ---
-title: Delegated Managed Service Account
-description: BadSuccessor, pre-patch and post-patch abuse
+title: dMSA
+description: Delegated Managed Service Account
 categories: [Active Directory, Privilege Escalation]
 tags: [Active Directory, Privilege Escalation, Lateral Movement, ACL Abuse, Delegated Managed Service Account]
 weight: 2
