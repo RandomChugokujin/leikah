@@ -9,6 +9,8 @@ weight: 2
 ## Theory
 When a client authenticates to a service principal with **unconstrained delegation (KUD)** enabled on an Active Directory domain, it forwards a TGT for its user alongside the service ticket. This allows the service principal to forward the TGT to the KDC in order to request service tickets on behalf of the user to access any domain service.
 
+![](/img/kud/kud.png)
+
 ## Abuse
 If the service host is controlled by the attacker, the attacker can obtain the TGT of any user who authenticates to the service principal configured for unconstrained delegation. This may be chained with an authentication coercion attack to force a privileged account into providing its TGT to the compromised host.
 
@@ -101,4 +103,6 @@ As TGTs are received, `krbrelayx.py` would save them in `.ccache` files inside c
 ```
 
 ## Reference
+- [Presentation: Delegating Kerberos To Bypass Kerberos Delegation Limitation by Charlie Bromberg](https://www.youtube.com/watch?v=byykEId3FUs)
+- [Slides for the above talk, where I took the pictures from.](https://docs.google.com/presentation/d/1rAl-XKrkuFjCpExHBGrp5L8ZwtuFFrOygZMapxMp28I/edit)
 - [The Hacker Recipes - Unconstrained Delegation](https://www.thehacker.recipes/ad/movement/kerberos/delegations/unconstrained)
