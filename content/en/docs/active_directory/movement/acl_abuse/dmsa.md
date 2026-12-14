@@ -93,7 +93,7 @@ As well as setting `msDS-DelegatedMSAState` to 2, marking our simulated migratio
 ```PowerShell
 Set-ADServiceAccount attacker_dMSA -Replace @{"msDS-DelegatedMSAState" = 2}
 ```
-> Note: If any of the two above commands fail, our user may not have the access rights to modify the attributes. But since our user is the owner of the dMSA account, we can give ourselves Full Control before modifying the attributes. See [this section]({{< relref "docs/active_directory/movement/acl_abuse/control_over_user/#modify-ownership">}}) for instructions on how to do so.
+> Note: If any of the two above commands fail, our user may not have the access rights to modify the attributes. But since our user is the owner of the dMSA account, we can give ourselves Full Control before modifying the attributes. See [this section]({{< relref "docs/active_directory/movement/acl_abuse/account/#modify-ownership">}}) for instructions on how to do so.
 
 Now, we may use [Rubeus](https://github.com/GhostPack/Rubeus) to request a TGT for our user, then use it to request a TGT for the dMSA account we created in order to authenticate.
 ```cmd

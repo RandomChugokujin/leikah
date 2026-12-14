@@ -1,6 +1,6 @@
 ---
-title: Abuse ACL Access over User
-description: Use access rights over a user to take over that user account.
+title: Account ACL Abuse
+description: Abuse account ACL to take it over
 categories: [Active Directory, Privilege Escalation]
 tags: [Active Directory, Privilege Escalation, Lateral Movement, ACL Abuse]
 weight: 2
@@ -41,34 +41,15 @@ Set-DomainUserPassword -Identity <target_user> -AccountPassword $NewPassword
 We can leverage the ability to write the target user's `servicePrincipalName` property (`GenericAll` or `GenericWrite` access required) to create a fake SPN and Kerberoast it like a normal service account and recover the target user's password via offline cracking. However, our ability to recover the plaintext password depends on the user's password strength.
 
 Check out the article on [Kerberoasting]({{< relref "/docs/active_directory/movement/kerberos/kerberoast/#targeted-kerberoasting">}}) for more details.
-
+it
 ## Shadow Credentials
 If the attacker has the appropriate permission to overwrite the `msDS-KeyCredentialLink` attribute of an account, **Shadow Credentials** may be used to obtain a TGT for the target account by leveraging PKINIT. Furthermore, [UnPAC-the-hash]({{< relref "/docs/active_directory/movement/adcs/unpac_the_hash/">}}) may be used to obtain the account's NT hash.
 
 See this dedicated article on [Shadow Credentials]({{< relref "/docs/active_directory/movement/acl_abuse/shadow_cred/">}}) to learn more.
 
-## Modify Ownership
-If we have `WriteOwner` over a user account, we can normally take ownership as the principal exercising that right, then modify the DACL to grant access. Assigning an arbitrary new owner requires additional privileges. An `OWNER RIGHTS` ACE can restrict an owner's implicit DACL-write access, so ownership alone does not guarantee full control.
+## Resource-Based Constrained Delegation
+If we have the appropriate permission to modify the `msDS-AllowedToActOnBehalfOfOtherIdentity` attribute of a domain account, we may be able to leverage **Resource-based constrained delegation (RBCD)** in order to obtain a ticket authenticating to that account.
 
-### Linux Perspective
-We use `owneredit.py` from Impacket to change the ownership of the user to an account we control.
-```bash
-owneredit.py -action write -new-owner <username> -target <target_user> <domain>/<username>:<password>
-```
-We then use `dacledit.py` from Impacket to give our user full control over the target user.
-```bash
-dacledit.py -action 'write' -rights 'FullControl' -principal <username> -target <target_user> <domain>/<username>:<password>
-```
+Usually, the target is a service account or machine account, where we would be able to impersonate a high-privilege user to gain unauthorized, privileged access. However, RBCD abuse on accounts without SPN is possible by leveraging S4U2self and U2U, but the procedure requires changing account password, rendering that account unusable in production environments.
 
-### Windows Perspective
-The PowerView function `Set-DomainObjectOwner` may be used to change the ownership of a user object from a domain-joined Windows machine. It must be run from a process in the context of the user who has access to modify ownership information over the target user, or we can supply a PSCredential object instead.
-```powershell
-$SecPassword = ConvertTo-SecureString '<password>' -AsPlainText -Force
-$Cred = New-Object System.Management.Automation.PSCredential('<domain>\<username>', $SecPassword)
-Set-DomainObjectOwner -Credential $Cred -TargetIdentity '<target_user>' -OwnerIdentity '<username>'
-```
-
-We then use the `Add-DomainObjectAcl` function from PowerView to give our user `GenericAll` access to the target user object.
-```powershell
-Add-DomainObjectAcl -Credential $Cred -TargetIdentity <target_user> -PrincipalIdentity <username> -Rights All
-```
+Read this article on [Resource-based constrained delegation]({{< relref "/docs/active_directory/movement/kerberos/delegation/rbcd/">}}) to learn more.
